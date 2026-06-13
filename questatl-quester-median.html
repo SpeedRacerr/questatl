@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<title>QuestATL</title>
+<style>
+  :root {
+    --purple-50: #EEEDFE;
+    --purple-100: #CECBF6;
+    --purple-200: #AFA9EC;
+    --purple-600: #534AB7;
+    --purple-800: #3C3489;
+    --purple-900: #26215C;
+    --teal-50: #E1F5EE;
+    --teal-100: #9FE1CB;
+    --teal-400: #1D9E75;
+    --teal-600: #0F6E56;
+    --amber-50: #FAEEDA;
+    --amber-600: #854F0B;
+    --amber-800: #633806;
+    --green-50: #EAF3DE;
+    --green-600: #3B6D11;
+    --green-800: #27500A;
+    --coral-50: #FAECE7;
+    --gray-50: #F1EFE8;
+    --bg: #F7F6F3;
+    --surface: #FFFFFF;
+    --border: rgba(0,0,0,0.10);
+    --border-med: rgba(0,0,0,0.16);
+    --text-primary: #1A1A1A;
+    --text-secondary: #666;
+    --text-tertiary: #999;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --radius-pill: 999px;
+    --safe-top: env(safe-area-inset-top, 44px);
+    --safe-bottom: env(safe-area-inset-bottom, 20px);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0; padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── APP SHELL ── */
+  #app {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    background: var(--bg);
+  }
+
+  /* ── STATUS BAR SPACER ── */
+  .status-spacer {
+    height: var(--safe-top);
+    background: var(--purple-900);
+    flex-shrink: 0;
+  }
+  .status-spacer.teal { background: #085041; }
+  .status-spacer.white { background: var(--surface); }
+
+  /* ── SCREENS ── */
+  .screen {
+    display: none; flex-direction: column;
+    flex: 1; overflow: hidden;
+  }
+  .screen.active { display: flex; }
+
+  .scroll-body {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 8px;
+  }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    display: flex;
+    border-top: 0.5px solid var(--border);
+    background: var(--surface);
+    padding-top: 8px;
+    padding-bottom: calc(8px + var(--safe-bottom));
+    flex-shrink: 0;
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; gap: 3px;
+    min-height: 44px; padding: 4px 0;
+    border: none; background: none; cursor: pointer;
+  }
+  .nav-icon { font-size: 24px; color: var(--text-tertiary); }
+  .nav-icon.on { color: var(--purple-600); }
+  .nav-label { font-size: 10px; color: var(--text-tertiary); font-weight: 500; }
+  .nav-label.on { color: var(--purple-600); }
+
+  /* ── HERO BLOCKS ── */
+  .home-hero { background: var(--purple-900); padding: 20px 20px 18px; }
+  .hero-greeting { font-size: 13px; color: var(--purple-200); margin-bottom: 2px; }
+  .hero-title { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 12px; line-height: 1.25; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.12); color: var(--purple-100);
+    font-size: 12px; font-weight: 500;
+    padding: 5px 12px; border-radius: var(--radius-pill);
+  }
+  .prog-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--purple-200); margin-top: 14px; margin-bottom: 6px; }
+  .prog-track { height: 5px; background: rgba(255,255,255,0.2); border-radius: 3px; }
+  .prog-fill { height: 5px; background: var(--teal-400); border-radius: 3px; width: 33%; }
+
+  .page-hero { background: var(--purple-900); padding: 18px 18px 16px; }
+  .hero-ey { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--purple-200); margin-bottom: 3px; }
+  .hero-h { font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+  .hero-s { font-size: 12px; color: var(--purple-200); }
+
+  /* ── LAYOUT ── */
+  .section { padding: 18px 16px 0; }
+  .sec-lbl {
+    font-size: 11px; font-weight: 600; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 10px;
+  }
+  .divider { border: none; border-top: 0.5px solid var(--border); margin: 4px 16px 14px; }
+
+  /* ── QUEST CARDS ── */
+  .quest-card {
+    background: var(--surface); border: 0.5px solid var(--border-med);
+    border-radius: var(--radius-md); overflow: hidden; margin-bottom: 10px;
+    cursor: pointer; transition: transform 0.1s;
+  }
+  .quest-card:active { transform: scale(0.98); }
+  .quest-card.done { opacity: 0.6; }
+  .qcard-top { display: flex; gap: 12px; align-items: flex-start; padding: 13px 13px 10px; }
+  .qico {
+    width: 36px; height: 36px; border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .ico-food { background: var(--amber-50); }
+  .ico-animal { background: var(--teal-50); }
+  .ico-env { background: var(--green-50); }
+  .ico-people { background: var(--coral-50); }
+  .ico-clothes { background: var(--purple-50); }
+  .qbody { flex: 1; min-width: 0; }
+  .qtitle { font-size: 15px; font-weight: 600; color: var(--text-primary); margin-bottom: 3px; }
+  .qdesc { font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 8px; }
+  .badge-row { display: flex; gap: 5px; flex-wrap: wrap; }
+  .badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: var(--radius-pill); }
+  .badge-easy { background: var(--green-50); color: var(--green-800); }
+  .badge-headline { background: var(--purple-50); color: var(--purple-800); }
+  .badge-done { background: var(--green-50); color: var(--green-600); }
+
+  .reward-strip {
+    border-top: 0.5px solid var(--border);
+    padding: 10px 13px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    min-height: 44px;
+  }
+  .reward-left { display: flex; align-items: center; gap: 9px; }
+  .reward-ico {
+    width: 26px; height: 26px; border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; background: var(--purple-50); flex-shrink: 0;
+  }
+  .reward-ico.earned { background: var(--green-50); }
+  .reward-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+  .reward-sub { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
+  .start-btn {
+    font-size: 13px; font-weight: 600; color: var(--purple-600);
+    background: var(--purple-50); border: none;
+    border-radius: var(--radius-pill); padding: 8px 16px;
+    cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    min-height: 36px;
+  }
+  .done-chk {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--green-50); display: flex;
+    align-items: center; justify-content: center;
+    font-size: 13px; color: var(--green-600); flex-shrink: 0;
+  }
+
+  /* ── BONUS CARD ── */
+  .bonus-card {
+    background: var(--purple-50); border-radius: var(--radius-md);
+    padding: 14px; margin-bottom: 10px;
+    display: flex; gap: 12px; align-items: flex-start;
+  }
+  .bonus-star {
+    width: 36px; height: 36px; border-radius: var(--radius-sm);
+    background: var(--purple-600); display: flex;
+    align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .bonus-title { font-size: 14px; font-weight: 700; color: var(--purple-900); margin-bottom: 3px; }
+  .bonus-desc { font-size: 12px; color: var(--purple-600); line-height: 1.5; }
+  .bonus-prog-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--purple-600); margin-top: 8px; margin-bottom: 4px; }
+  .bonus-track { height: 4px; background: var(--purple-200); border-radius: 2px; }
+  .bonus-fill { height: 4px; background: var(--purple-600); border-radius: 2px; width: 33%; }
+
+  /* ── CITY IMPACT ROWS ── */
+  .impact-row {
+    display: flex; align-items: center; gap: 11px;
+    padding: 11px 12px; background: var(--gray-50);
+    border-radius: var(--radius-sm); margin-bottom: 8px;
+  }
+  .impact-ico {
+    width: 32px; height: 32px; border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+  .impact-main { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+  .impact-org { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
+  .impact-count { font-size: 14px; font-weight: 700; color: var(--text-tertiary); flex-shrink: 0; margin-left: auto; }
+
+  /* ── QR SCREEN ── */
+  .qr-org-row { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; }
+  .qr-org-ico {
+    width: 38px; height: 38px; border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  .qr-org-name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+  .qr-org-addr { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
+
+  .qr-quest-chip {
+    background: var(--gray-50); border-radius: var(--radius-sm);
+    padding: 10px 12px; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .qr-reward-chip {
+    background: var(--purple-50); border-radius: var(--radius-sm);
+    padding: 10px 12px; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .qr-rp-ico {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: var(--purple-600); display: flex;
+    align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+  }
+  .qr-rp-t { font-size: 13px; font-weight: 600; color: var(--purple-900); }
+  .qr-rp-s { font-size: 11px; color: var(--purple-600); margin-top: 1px; }
+
+  .qr-box {
+    background: var(--gray-50); border-radius: var(--radius-md);
+    padding: 20px; display: flex; flex-direction: column;
+    align-items: center; margin-bottom: 16px;
+  }
+  .qr-inner { padding: 12px; background: #fff; border-radius: var(--radius-sm); border: 0.5px solid var(--border); }
+  .qr-lbl { font-size: 12px; color: var(--text-secondary); margin-top: 10px; text-align: center; line-height: 1.6; }
+  .qr-lbl b { color: var(--text-primary); font-weight: 600; }
+
+  .qr-steps { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+  .qr-step { display: flex; align-items: flex-start; gap: 11px; }
+  .step-num {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--purple-50); display: flex; align-items: center;
+    justify-content: center; font-size: 12px; font-weight: 700;
+    color: var(--purple-800); flex-shrink: 0; margin-top: 1px;
+  }
+  .step-txt { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+  .step-txt b { color: var(--text-primary); font-weight: 600; }
+  .qr-note { font-size: 12px; color: var(--text-tertiary); text-align: center; line-height: 1.6; }
+
+  /* ── IMPACT SCREEN ── */
+  .impact-hero {
+    background: var(--purple-900); padding: 20px 18px 18px; text-align: center;
+  }
+  .impact-ey { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--purple-200); margin-bottom: 4px; }
+  .impact-month { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 3px; }
+  .impact-tag { font-size: 13px; color: var(--purple-200); margin-bottom: 13px; }
+  .impact-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.12); color: var(--purple-100);
+    font-size: 12px; font-weight: 500; padding: 5px 13px; border-radius: var(--radius-pill);
+  }
+  .city-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .city-card { background: var(--gray-50); border-radius: var(--radius-sm); padding: 12px; }
+  .city-val { font-size: 22px; font-weight: 700; color: var(--text-primary); line-height: 1.1; margin-bottom: 2px; }
+  .city-lbl { font-size: 12px; color: var(--text-secondary); line-height: 1.4; }
+
+  .my-card { background: var(--gray-50); border-radius: var(--radius-md); padding: 14px; margin-bottom: 4px; }
+  .my-header { display: flex; align-items: center; gap: 11px; margin-bottom: 12px; }
+  .my-av {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--purple-600); display: flex; align-items: center;
+    justify-content: center; font-size: 14px; font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .my-name { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+  .my-since { font-size: 12px; color: var(--text-secondary); }
+  .my-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
+  .my-stat { text-align: center; }
+  .my-stat-val { font-size: 20px; font-weight: 700; color: var(--text-primary); }
+  .my-stat-lbl { font-size: 10px; color: var(--text-secondary); line-height: 1.3; }
+  .streak-row {
+    display: flex; align-items: center; gap: 7px;
+    margin-top: 12px; padding-top: 11px; border-top: 0.5px solid var(--border);
+  }
+  .streak-txt { font-size: 13px; color: var(--text-secondary); }
+  .streak-txt b { color: var(--text-primary); font-weight: 600; }
+
+  .reward-shelf { background: var(--gray-50); border-radius: var(--radius-md); padding: 13px; margin-bottom: 4px; }
+  .shelf-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; }
+  .shelf-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+  .shelf-count { font-size: 13px; font-weight: 600; color: var(--purple-600); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    font-size: 12px; padding: 5px 11px; border-radius: var(--radius-pill);
+    border: 0.5px solid var(--border-med); color: var(--text-secondary); background: var(--surface);
+  }
+
+  .cta-btn {
+    display: block; margin: 0 16px;
+    background: var(--purple-600); color: #fff;
+    border: none; border-radius: var(--radius-md);
+    padding: 15px; text-align: center;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+    width: calc(100% - 32px); min-height: 50px;
+  }
+  .cta-sub { text-align: center; font-size: 12px; color: var(--text-tertiary); margin-top: 8px; }
+
+  /* ── PROFILE SCREEN ── */
+  .prof-hero {
+    background: var(--purple-900); padding: 20px 18px 18px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .prof-av {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--purple-600); display: flex; align-items: center;
+    justify-content: center; font-size: 20px; font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .prof-name { font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+  .prof-since { font-size: 13px; color: var(--purple-200); }
+  .prof-since b { font-weight: 600; color: var(--purple-100); }
+
+  .stat-grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .stat-card { background: var(--gray-50); border-radius: var(--radius-sm); padding: 11px; text-align: center; }
+  .stat-val { font-size: 22px; font-weight: 700; color: var(--text-primary); }
+  .stat-lbl { font-size: 11px; color: var(--text-secondary); line-height: 1.4; margin-top: 2px; }
+
+  .streak-chip {
+    display: flex; align-items: center; gap: 9px;
+    background: var(--amber-50); border-radius: var(--radius-sm);
+    padding: 11px 13px; margin-bottom: 14px;
+  }
+  .streak-chip-txt { font-size: 14px; font-weight: 600; color: var(--amber-800); }
+  .streak-chip-sub { font-size: 12px; color: var(--amber-600); margin-top: 1px; }
+
+  .badge-shelf { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+  .badge-item { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 60px; }
+  .badge-circle {
+    width: 46px; height: 46px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; border: 0.5px solid var(--border);
+  }
+  .badge-circle.earned { background: var(--purple-50); border-color: var(--purple-200); }
+  .badge-circle.locked { background: var(--gray-50); opacity: 0.4; }
+  .badge-name { font-size: 10px; color: var(--text-secondary); text-align: center; line-height: 1.3; }
+
+  .hist-card { background: var(--gray-50); border-radius: var(--radius-md); overflow: hidden; margin-bottom: 9px; }
+  .hist-top { display: flex; align-items: center; gap: 10px; padding: 11px 13px 9px; }
+  .hist-body { flex: 1; min-width: 0; }
+  .hist-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+  .hist-org { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
+  .hist-chk {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--green-50); display: flex;
+    align-items: center; justify-content: center;
+    font-size: 12px; color: var(--green-600); flex-shrink: 0;
+  }
+  .hist-reward {
+    border-top: 0.5px solid var(--border); padding: 8px 13px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .hist-r-ico {
+    width: 22px; height: 22px; border-radius: 6px;
+    background: var(--purple-50); display: flex;
+    align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0;
+  }
+  .hist-r-txt { font-size: 12px; color: var(--text-secondary); }
+  .hist-r-txt b { color: var(--text-primary); font-weight: 600; }
+  .bonus-hist {
+    border-top: 0.5px solid var(--purple-200); padding: 8px 13px;
+    display: flex; align-items: center; gap: 8px; background: var(--purple-50);
+  }
+  .bonus-hist-ico {
+    width: 22px; height: 22px; border-radius: 6px;
+    background: var(--purple-600); display: flex;
+    align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0;
+  }
+  .bonus-hist-txt { font-size: 12px; color: var(--purple-800); }
+  .bonus-hist-txt b { font-weight: 600; color: var(--purple-900); }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ════════════════ HOME SCREEN ════════════════ -->
+  <div class="status-spacer" id="ss-home"></div>
+  <div class="screen active" id="screen-home">
+    <div class="home-hero">
+      <p class="hero-greeting">Hey Jordan 👋</p>
+      <p class="hero-title">This week's quests are live in Atlanta</p>
+      <div class="hero-badge">📅 Week of Jan 6 – 12</div>
+      <div class="prog-row"><span>Your progress</span><span>1 of 3 done</span></div>
+      <div class="prog-track"><div class="prog-fill"></div></div>
+    </div>
+
+    <div class="scroll-body">
+      <div class="section">
+        <div class="sec-lbl">This week's quests</div>
+
+        <div class="quest-card done">
+          <div class="qcard-top">
+            <div class="qico ico-env">🗑️</div>
+            <div class="qbody">
+              <p class="qtitle">Pick up litter</p>
+              <p class="qdesc">Spend 20 min picking up trash in a local park or street.</p>
+              <div class="badge-row">
+                <span class="badge badge-easy">Very easy</span>
+                <span class="badge badge-done">✓ Completed Jan 7</span>
+              </div>
+            </div>
+          </div>
+          <div class="reward-strip">
+            <div class="reward-left">
+              <div class="reward-ico earned">🎟️</div>
+              <div><p class="reward-name">Reward earned</p><p class="reward-sub">15% off at REI · Expires Jan 12</p></div>
+            </div>
+            <div class="done-chk">✓</div>
+          </div>
+        </div>
+
+        <div class="quest-card" onclick="goToQR()">
+          <div class="qcard-top">
+            <div class="qico ico-food">📦</div>
+            <div class="qbody">
+              <p class="qtitle">Donate canned goods</p>
+              <p class="qdesc">Drop off non-perishables at the Atlanta Community Food Bank.</p>
+              <div class="badge-row">
+                <span class="badge badge-easy">Very easy</span>
+                <span class="badge badge-headline">Headline</span>
+              </div>
+            </div>
+          </div>
+          <div class="reward-strip">
+            <div class="reward-left">
+              <div class="reward-ico">🎟️</div>
+              <div><p class="reward-name">20% off at Gap</p><p class="reward-sub">Unlocks on completion · Expires Jan 12</p></div>
+            </div>
+            <button class="start-btn" onclick="event.stopPropagation();goToQR()">Start →</button>
+          </div>
+        </div>
+
+        <div class="quest-card">
+          <div class="qcard-top">
+            <div class="qico ico-animal">🐾</div>
+            <div class="qbody">
+              <p class="qtitle">Donate pet food</p>
+              <p class="qdesc">Bring a bag of dog or cat food to Pets Are Worth Saving.</p>
+              <div class="badge-row"><span class="badge badge-easy">Very easy</span></div>
+            </div>
+          </div>
+          <div class="reward-strip">
+            <div class="reward-left">
+              <div class="reward-ico">🎟️</div>
+              <div><p class="reward-name">20% off at PetSmart</p><p class="reward-sub">Unlocks on completion · Expires Jan 12</p></div>
+            </div>
+            <button class="start-btn">Start →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section">
+        <div class="bonus-card">
+          <div class="bonus-star">⭐</div>
+          <div style="flex:1;min-width:0;">
+            <p class="bonus-title">Complete all 3 — bonus reward</p>
+            <p class="bonus-desc">Finish every quest this week to unlock a bonus on top of what you've earned.</p>
+            <div class="bonus-prog-row"><span>Progress</span><span>1 of 3 done</span></div>
+            <div class="bonus-track"><div class="bonus-fill"></div></div>
+            <p class="bonus-desc" style="margin-top:8px;">Bonus: <strong style="color:var(--purple-900);">15% off Braves tickets</strong></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section" style="padding-bottom:16px;">
+        <div class="sec-lbl">Atlanta this week</div>
+        <div class="impact-row"><div class="impact-ico ico-food">📦</div><div><p class="impact-main">Food bags donated</p><p class="impact-org">Atlanta Community Food Bank</p></div><span class="impact-count">312</span></div>
+        <div class="impact-row"><div class="impact-ico ico-env">🗑️</div><div><p class="impact-main">Litter cleanups</p><p class="impact-org">Parks across Atlanta</p></div><span class="impact-count">89</span></div>
+        <div class="impact-row"><div class="impact-ico ico-animal">🐾</div><div><p class="impact-main">Pet food donations</p><p class="impact-org">Pets Are Worth Saving</p></div><span class="impact-count">147</span></div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="showScreen('home')"><span class="nav-icon on">🏠</span><span class="nav-label on">Quests</span></button>
+      <button class="nav-item" onclick="showScreen('qr')"><span class="nav-icon">📱</span><span class="nav-label">My QR</span></button>
+      <button class="nav-item" onclick="showScreen('impact')"><span class="nav-icon">📊</span><span class="nav-label">Impact</span></button>
+      <button class="nav-item" onclick="showScreen('profile')"><span class="nav-icon">👤</span><span class="nav-label">Profile</span></button>
+    </div>
+  </div>
+
+  <!-- ════════════════ QR SCREEN ════════════════ -->
+  <div class="status-spacer" id="ss-qr"></div>
+  <div class="screen" id="screen-qr">
+    <div class="page-hero">
+      <p class="hero-ey">Step 2 of 2 · Verification</p>
+      <p class="hero-h">Get your quest verified</p>
+      <p class="hero-s">Ask a staff member to show you their weekly code</p>
+    </div>
+
+    <div class="scroll-body">
+      <div class="section" style="padding-bottom:16px;">
+        <div class="qr-org-row">
+          <div class="qico ico-food" style="width:38px;height:38px;font-size:20px;">🏛️</div>
+          <div><p class="qr-org-name">Atlanta Community Food Bank</p><p class="qr-org-addr">732 Joseph E Lowery Blvd NW</p></div>
+        </div>
+
+        <div class="qr-quest-chip">
+          <div class="qico ico-food" style="width:28px;height:28px;font-size:15px;flex-shrink:0;">📦</div>
+          <div><p style="font-size:13px;font-weight:600;color:var(--text-primary);">Donate canned goods</p><p style="font-size:12px;color:var(--text-secondary);margin-top:1px;">Week of Jan 6 – 12</p></div>
+        </div>
+
+        <div class="qr-reward-chip">
+          <div class="qr-rp-ico">🎟️</div>
+          <div><p class="qr-rp-t">Your reward: 20% off at Gap</p><p class="qr-rp-s">Unlocks the moment the code is scanned</p></div>
+        </div>
+
+        <div class="qr-box">
+          <div class="qr-inner">
+            <svg width="150" height="150" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR code for quest verification">
+              <rect width="140" height="140" fill="white"/>
+              <rect x="10" y="10" width="40" height="40" rx="4" fill="none" stroke="#1A1A1A" stroke-width="3"/>
+              <rect x="18" y="18" width="24" height="24" rx="2" fill="#1A1A1A"/>
+              <rect x="90" y="10" width="40" height="40" rx="4" fill="none" stroke="#1A1A1A" stroke-width="3"/>
+              <rect x="98" y="18" width="24" height="24" rx="2" fill="#1A1A1A"/>
+              <rect x="10" y="90" width="40" height="40" rx="4" fill="none" stroke="#1A1A1A" stroke-width="3"/>
+              <rect x="18" y="98" width="24" height="24" rx="2" fill="#1A1A1A"/>
+              <rect x="58" y="10" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="68" y="10" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="58" y="20" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="68" y="20" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="58" y="30" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="58" y="58" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="68" y="58" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="78" y="58" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="58" y="68" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="78" y="68" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="58" y="78" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="68" y="78" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="78" y="78" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="88" y="58" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="98" y="58" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="108" y="58" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="118" y="58" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="88" y="68" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="108" y="68" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="88" y="78" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="98" y="78" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="118" y="78" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="58" y="88" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="78" y="88" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="98" y="88" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="58" y="98" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="68" y="98" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="88" y="98" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="108" y="98" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="58" y="108" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="78" y="108" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="98" y="108" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="118" y="108" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="58" y="118" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="68" y="118" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="88" y="118" width="6" height="6" fill="#1A1A1A"/>
+              <rect x="108" y="118" width="6" height="6" fill="#1A1A1A"/>
+            </svg>
+          </div>
+          <p class="qr-lbl">Jordan D. · <b>Donate canned goods</b><br>Single use · Expires Jan 12</p>
+        </div>
+
+        <div class="qr-steps">
+          <div class="qr-step"><div class="step-num">1</div><p class="step-txt">Complete your donation at this location</p></div>
+          <div class="qr-step"><div class="step-num">2</div><p class="step-txt"><b>Scan the staff member's weekly code</b> with your camera</p></div>
+          <div class="qr-step"><div class="step-num">3</div><p class="step-txt">Your <b>20% off Gap</b> reward appears in the app instantly</p></div>
+        </div>
+        <p class="qr-note">Each code is unique to you and this quest.<br>It can only be used once.</p>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="showScreen('home')"><span class="nav-icon">🏠</span><span class="nav-label">Quests</span></button>
+      <button class="nav-item" onclick="showScreen('qr')"><span class="nav-icon on">📱</span><span class="nav-label on">My QR</span></button>
+      <button class="nav-item" onclick="showScreen('impact')"><span class="nav-icon">📊</span><span class="nav-label">Impact</span></button>
+      <button class="nav-item" onclick="showScreen('profile')"><span class="nav-icon">👤</span><span class="nav-label">Profile</span></button>
+    </div>
+  </div>
+
+  <!-- ════════════════ IMPACT SCREEN ════════════════ -->
+  <div class="status-spacer" id="ss-impact"></div>
+  <div class="screen" id="screen-impact">
+    <div class="impact-hero">
+      <p class="impact-ey">Monthly wrap-up</p>
+      <p class="impact-month">January in Atlanta</p>
+      <p class="impact-tag">Your city showed up this month.</p>
+      <div class="impact-badge">👥 1,240 Questers active</div>
+    </div>
+
+    <div class="scroll-body">
+      <div class="section" style="padding-top:16px;">
+        <div class="sec-lbl">City-wide impact</div>
+        <div class="city-grid">
+          <div class="city-card"><p class="city-val">3,847</p><p class="city-lbl">Total quests completed</p></div>
+          <div class="city-card"><p class="city-val">12</p><p class="city-lbl">Partner orgs supported</p></div>
+          <div class="city-card"><p class="city-val">94%</p><p class="city-lbl">Completed 2+ quests</p></div>
+          <div class="city-card"><p class="city-val">618</p><p class="city-lbl">Rewards redeemed</p></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section">
+        <div class="sec-lbl">What Atlanta did</div>
+        <div class="impact-row"><div class="impact-ico ico-food">📦</div><div><p class="impact-main">Food bags donated</p><p class="impact-org">Atlanta Community Food Bank</p></div><span class="impact-count">847</span></div>
+        <div class="impact-row"><div class="impact-ico ico-animal">🐾</div><div><p class="impact-main">Shelter dogs walked</p><p class="impact-org">Pets Are Worth Saving</p></div><span class="impact-count">312</span></div>
+        <div class="impact-row"><div class="impact-ico ico-clothes">👕</div><div><p class="impact-main">Clothing items donated</p><p class="impact-org">Atlanta Mission</p></div><span class="impact-count">1,204</span></div>
+        <div class="impact-row"><div class="impact-ico ico-env">🗑️</div><div><p class="impact-main">Litter cleanups done</p><p class="impact-org">Beltline + local parks</p></div><span class="impact-count">203</span></div>
+        <div class="impact-row"><div class="impact-ico ico-people">❤️</div><div><p class="impact-main">Blood donations given</p><p class="impact-org">American Red Cross</p></div><span class="impact-count">89</span></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section">
+        <div class="sec-lbl">Your month</div>
+        <div class="my-card">
+          <div class="my-header">
+            <div class="my-av">JD</div>
+            <div><p class="my-name">Jordan D.</p><p class="my-since">Quester since January 2025</p></div>
+          </div>
+          <div class="my-stats">
+            <div class="my-stat"><p class="my-stat-val">7</p><p class="my-stat-lbl">Quests done</p></div>
+            <div class="my-stat"><p class="my-stat-val">7</p><p class="my-stat-lbl">Rewards earned</p></div>
+            <div class="my-stat"><p class="my-stat-val">3</p><p class="my-stat-lbl">Orgs helped</p></div>
+          </div>
+          <div class="streak-row"><span style="font-size:16px;">🔥</span><p class="streak-txt"><b>4-week streak</b> — a quest every week this month</p></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section" style="padding-bottom:14px;">
+        <div class="reward-shelf">
+          <div class="shelf-top"><p class="shelf-title">Rewards earned this month</p><p class="shelf-count">7 total</p></div>
+          <div class="chips">
+            <span class="chip">20% off Gap</span>
+            <span class="chip">Free drink – Java Jive</span>
+            <span class="chip">15% off Aquarium</span>
+            <span class="chip">$5 off Kroger</span>
+            <span class="chip">20% off PetSmart</span>
+            <span class="chip">15% off REI</span>
+            <span class="chip">15% off Braves ⭐</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="cta-btn" onclick="showScreen('home')">See this week's quests</button>
+      <p class="cta-sub">New quests drop every Sunday</p>
+      <div style="height:10px;"></div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="showScreen('home')"><span class="nav-icon">🏠</span><span class="nav-label">Quests</span></button>
+      <button class="nav-item" onclick="showScreen('qr')"><span class="nav-icon">📱</span><span class="nav-label">My QR</span></button>
+      <button class="nav-item" onclick="showScreen('impact')"><span class="nav-icon on">📊</span><span class="nav-label on">Impact</span></button>
+      <button class="nav-item" onclick="showScreen('profile')"><span class="nav-icon">👤</span><span class="nav-label">Profile</span></button>
+    </div>
+  </div>
+
+  <!-- ════════════════ PROFILE SCREEN ════════════════ -->
+  <div class="status-spacer" id="ss-profile"></div>
+  <div class="screen" id="screen-profile">
+    <div class="prof-hero">
+      <div class="prof-av">JD</div>
+      <div><p class="prof-name">Jordan D.</p><p class="prof-since">Questing since <b>January 2025</b></p></div>
+    </div>
+
+    <div class="scroll-body">
+      <div class="section" style="padding-top:16px;">
+        <div class="sec-lbl">All-time stats</div>
+        <div class="stat-grid3">
+          <div class="stat-card"><p class="stat-val">24</p><p class="stat-lbl">Quests completed</p></div>
+          <div class="stat-card"><p class="stat-val">24</p><p class="stat-lbl">Rewards earned</p></div>
+          <div class="stat-card"><p class="stat-val">3</p><p class="stat-lbl">Bonus rewards</p></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="streak-chip">
+          <span style="font-size:22px;">🔥</span>
+          <div><p class="streak-chip-txt">4-week streak</p><p class="streak-chip-sub">A quest completed every week this month</p></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section">
+        <div class="sec-lbl">Badges</div>
+        <div class="badge-shelf">
+          <div class="badge-item"><div class="badge-circle earned">📦</div><p class="badge-name">Food hero</p></div>
+          <div class="badge-item"><div class="badge-circle earned">🐾</div><p class="badge-name">Animal friend</p></div>
+          <div class="badge-item"><div class="badge-circle earned">🔥</div><p class="badge-name">4-wk streak</p></div>
+          <div class="badge-item"><div class="badge-circle earned">⭐</div><p class="badge-name">Full week</p></div>
+          <div class="badge-item"><div class="badge-circle locked">🌱</div><p class="badge-name">Green thumb</p></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="section" style="padding-bottom:16px;">
+        <div class="sec-lbl">Quest history</div>
+
+        <div class="hist-card">
+          <div class="hist-top">
+            <div class="qico ico-food" style="width:30px;height:30px;font-size:15px;">📦</div>
+            <div class="hist-body"><p class="hist-title">Donate canned goods</p><p class="hist-org">Atlanta Community Food Bank · Jan 8</p></div>
+            <div class="hist-chk">✓</div>
+          </div>
+          <div class="hist-reward"><div class="hist-r-ico">🎟️</div><p class="hist-r-txt"><b>20% off Gap</b> · Earned</p></div>
+        </div>
+
+        <div class="hist-card">
+          <div class="hist-top">
+            <div class="qico ico-env" style="width:30px;height:30px;font-size:15px;">🗑️</div>
+            <div class="hist-body"><p class="hist-title">Pick up litter</p><p class="hist-org">Piedmont Park · Jan 7</p></div>
+            <div class="hist-chk">✓</div>
+          </div>
+          <div class="hist-reward"><div class="hist-r-ico">🎟️</div><p class="hist-r-txt"><b>15% off REI</b> · Earned</p></div>
+        </div>
+
+        <div class="hist-card">
+          <div class="hist-top">
+            <div class="qico ico-animal" style="width:30px;height:30px;font-size:15px;">🐾</div>
+            <div class="hist-body"><p class="hist-title">Donate pet food</p><p class="hist-org">Pets Are Worth Saving · Jan 6</p></div>
+            <div class="hist-chk">✓</div>
+          </div>
+          <div class="hist-reward"><div class="hist-r-ico">🎟️</div><p class="hist-r-txt"><b>20% off PetSmart</b> · Earned</p></div>
+          <div class="bonus-hist"><div class="bonus-hist-ico">⭐</div><p class="bonus-hist-txt"><b>Bonus unlocked:</b> 15% off Braves tickets</p></div>
+        </div>
+
+        <div class="hist-card">
+          <div class="hist-top">
+            <div class="qico ico-clothes" style="width:30px;height:30px;font-size:15px;">👕</div>
+            <div class="hist-body"><p class="hist-title">Donate clothes</p><p class="hist-org">Atlanta Mission · Dec 29</p></div>
+            <div class="hist-chk">✓</div>
+          </div>
+          <div class="hist-reward"><div class="hist-r-ico">🎟️</div><p class="hist-r-txt"><b>20% off Gap</b> · Earned</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="showScreen('home')"><span class="nav-icon">🏠</span><span class="nav-label">Quests</span></button>
+      <button class="nav-item" onclick="showScreen('qr')"><span class="nav-icon">📱</span><span class="nav-label">My QR</span></button>
+      <button class="nav-item" onclick="showScreen('impact')"><span class="nav-icon">📊</span><span class="nav-label">Impact</span></button>
+      <button class="nav-item" onclick="showScreen('profile')"><span class="nav-icon on">👤</span><span class="nav-label on">Profile</span></button>
+    </div>
+  </div>
+
+</div>
+<script>
+  var screens = ['home','qr','impact','profile'];
+  var heroColors = {
+    home: 'var(--purple-900)',
+    qr: 'var(--purple-900)',
+    impact: 'var(--purple-900)',
+    profile: 'var(--purple-900)'
+  };
+
+  function showScreen(name) {
+    screens.forEach(function(s) {
+      document.getElementById('screen-' + s).classList.remove('active');
+      document.getElementById('ss-' + s).style.display = 'none';
+    });
+    document.getElementById('screen-' + name).classList.add('active');
+    document.getElementById('ss-' + name).style.display = 'block';
+    window.scrollTo(0,0);
+  }
+
+  function goToQR() { showScreen('qr'); }
+
+  // Init: show only the active screen's spacer
+  screens.forEach(function(s) {
+    var el = document.getElementById('ss-' + s);
+    if (el) el.style.display = s === 'home' ? 'block' : 'none';
+  });
+
+  // Prevent overscroll bounce on iOS
+  document.body.addEventListener('touchmove', function(e) {
+    if (e.target === document.body) e.preventDefault();
+  }, { passive: false });
+</script>
+</body>
+</html>
